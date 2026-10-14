@@ -2,3 +2,6 @@
 node_modules/
 dist/
 raycast/*.sh
+
+.agents/.build/
+.agents/skctl.project.json
