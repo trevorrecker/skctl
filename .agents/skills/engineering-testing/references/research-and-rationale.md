@@ -6,7 +6,7 @@ Source observations supplied October 14, 2026. Treat them as a dated snapshot; i
 
 Trevor supplied Engineering Testing as the policy for this local collection. He values tests that demonstrate logic, edge cases, and customization, and isolated units chiefly for complex or non-obvious logic such as CLI argument ordering. He explicitly rejects TDD and spec-driven development as prescribed workflows. Do not import test-first ordering, red-green gates, or formal spec-first ceremonies from source projects. Keep task briefs lightweight. His current request takes precedence over inherited workflow defaults. A project's legitimate existing checks and authorization boundaries still apply.
 
-The skill synthesizes those preferences with behavior-focused engineering practices. Its rejection of test quotas and indiscriminate suite expansion is local guidance, not a claim that every project below mandates it. A useful check exposes a plausible failure through an observable contract; its cost and overlap matter too.
+The skill synthesizes those preferences with behavior-focused engineering practices. Regression tests are primarily justified for behavior from a prior full release that remains in use; pre-production bugs do not automatically merit tests. Seek removal of obsolete coverage for fully removed features and unreachable business logic, while preserving supported compatibility and security behavior. Its rejection of test quotas and indiscriminate suite expansion is local guidance, not a claim that every project below mandates it. A useful check exposes a plausible failure through an observable contract; its cost and overlap matter too.
 
 ## Primary sources
 
@@ -21,11 +21,11 @@ Do not treat any source as automatic justification for a new framework, a test f
 
 ## Local sources reconciled
 
-- `t3-complete-change` owns completion and real-path verification. It now delegates test selection to Engineering Testing without requiring fail-before ordering.
-- `test-audit` owns decisions to retain, repair, consolidate, or delete existing tests. Its investigation and preservation rules remain; a missing failing control does not automatically block a repair.
-- `agent-dispatch` and `enclave-t3-dispatch` own routing, bounded ownership, and concise briefs. Testing guidance adds judgment without creating a formal spec or test-plan phase.
+- `t3-complete-change` owns completion and real-path verification. It delegates test selection and release/use history checks to Engineering Testing without requiring a regression for each bug or fail-before ordering.
+- `test-audit` owns decisions to retain, repair, consolidate, or delete existing tests. Authorized cleanup actively removes obsolete tests after confirming that supported behavior, compatibility, and security contracts remain protected. A missing failing control does not automatically block a repair.
+- `agent-dispatch`, `dispatch-autonomous-agents`, and `enclave-t3-dispatch` own routing, bounded ownership, and concise briefs. Testing guidance adds judgment without creating a formal spec or test-plan phase.
 - `qodo-prepublish-review` owns its authorized review lifecycle. Engineering Testing supplies the criteria for assessing a request to add tests; the reviewer's request alone does not establish an uncovered risk.
-- The local P3 adaptations inherited test-first bug-fix sequencing and an overly broad rule to delete tests that survive an `undefined` substitution. Ordinary bug fixes now use Engineering Testing. The retained TDD skill requires an explicit user request, and suspicious assertion patterns require investigation rather than automatic deletion.
+- The local P3 adaptations inherited test-first bug-fix sequencing and an overly broad rule to delete tests that survive an `undefined` substitution. Ordinary bug fixes and review findings use Engineering Testing to select useful verification without a new-test quota. The retained TDD skill requires an explicit user request, and suspicious assertion patterns require investigation rather than automatic deletion.
 
 These are this collection's local adaptations. Archived upstream references retain their original wording and attribution. They record source projects' ideas and policies; they do not override Trevor's instructions or authorize importing those projects' development ceremonies.
 
