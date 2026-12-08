@@ -9,6 +9,10 @@ import {
 import { dirname, relative, resolve, sep } from "node:path";
 import type { Action } from "./types.js";
 
+// Finder drops .DS_Store into any directory it shows. It is never part of a skill, so it is
+// neither mirrored nor copied, and a stray one in a build is deleted without a report.
+export const isOsMetadata = (name: string): boolean => name === ".DS_Store";
+
 export const pathPresent = (path: string): boolean => {
   try {
     lstatSync(path);

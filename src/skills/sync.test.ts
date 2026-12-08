@@ -234,6 +234,24 @@ test("frontmatter that differs per surface is not reported as divergence", () =>
   );
 });
 
+test("Finder metadata is never mirrored and a stray copy in the build is dropped quietly", () => {
+  const home = mkdtempSync(join(tmpdir(), "skctl-sync-"));
+  seedRepo(home);
+  const paths = resolveSkillPaths(home);
+  writeFileSync(join(paths.sourceSkills, "demo-skill", ".DS_Store"), "finder");
+
+  sync(paths, defaultManifest(), false);
+  assert.equal(pathPresent(join(paths.buildDir, "agents", "demo-skill", ".DS_Store")), false);
+
+  writeFileSync(join(paths.buildDir, "agents", ".DS_Store"), "finder");
+  writeFileSync(join(paths.buildDir, "agents", "demo-skill", ".DS_Store"), "finder");
+  const report = sync(paths, defaultManifest(), false);
+
+  assert.equal(pathPresent(join(paths.buildDir, "agents", ".DS_Store")), false);
+  assert.equal(pathPresent(join(paths.buildDir, "agents", "demo-skill", ".DS_Store")), false);
+  assert.ok(report.skills.every((action) => action.kind === "ok"));
+});
+
 test("deleting a skill from source clears its build and its links", () => {
   const home = mkdtempSync(join(tmpdir(), "skctl-sync-"));
   seedRepo(home);

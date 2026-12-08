@@ -16,7 +16,14 @@ import {
   writeStandaloneSkill,
 } from "./build.js";
 import { compileCommand, isGeneratedCommand } from "./commands.js";
-import { ensureSymlink, isSymlink, linksInto, pathPresent, removeIfSymlink } from "./fsx.js";
+import {
+  ensureSymlink,
+  isOsMetadata,
+  isSymlink,
+  linksInto,
+  pathPresent,
+  removeIfSymlink,
+} from "./fsx.js";
 import { restoreFromHistory } from "./history.js";
 import { loadManifest, resolveEntry } from "./manifest.js";
 import { loadOverlays } from "./overlays.js";
@@ -206,6 +213,7 @@ const copyBuild = (buildSkillDir: string, dest: string): string[] => {
   mkdirSync(dest, { recursive: true });
   const missing: string[] = [];
   for (const entry of readdirSync(buildSkillDir)) {
+    if (isOsMetadata(entry)) continue;
     const path = join(buildSkillDir, entry);
     if (!existsSync(path)) {
       missing.push(entry);
@@ -270,10 +278,10 @@ const handBackEjected = (
     return [handBack(paths, name, builtFor, dest, dryRun)];
   });
 
-export const GeneratedIgnoreEntries = [".build/", "remotes/"] as const;
+export const GeneratedIgnoreEntries = [".build/", "remotes/", ".DS_Store"] as const;
 
-// Internal housekeeping, not a reported change: keep generated builds and remote clones
-// out of a git-tracked root without listing a .gitignore edit among the user's skills.
+// Internal housekeeping, not a reported change: keep generated builds, remote clones, and
+// Finder metadata out of a git-tracked root without listing a .gitignore edit among the user's skills.
 export const ensureGeneratedIgnored = (paths: SkillPaths, dryRun: boolean): void => {
   if (dryRun) return;
   const current = existsSync(paths.gitignorePath)
@@ -284,7 +292,7 @@ export const ensureGeneratedIgnored = (paths: SkillPaths, dryRun: boolean): void
   if (missingEntries.length === 0) return;
   const next = current === "" || current.endsWith("\n") ? current : `${current}\n`;
   const separator = current === "" ? "" : "\n";
-  const generated = `# Generated builds and remote clones managed by \`skctl\`\n${missingEntries.join("\n")}\n`;
+  const generated = `# Generated state managed by \`skctl\`\n${missingEntries.join("\n")}\n`;
   writeFileSync(paths.gitignorePath, `${next}${separator}${generated}`, "utf-8");
 };
 

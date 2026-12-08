@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { compileSkill, planSurfaces, variantSurfaces } from "./compile.js";
-import { ensureSymlink, pathPresent } from "./fsx.js";
+import { ensureSymlink, isOsMetadata, pathPresent } from "./fsx.js";
 import { readersOf } from "../providers/index.js";
 import { AllSurfaces } from "./types.js";
 import type { Action, Host, Surface } from "./types.js";
@@ -102,7 +102,7 @@ export const writeStandaloneSkill = (
   );
   const skipped: string[] = [];
   for (const entry of readdirSync(sourceDir)) {
-    if (entry === skillFile) continue;
+    if (entry === skillFile || isOsMetadata(entry)) continue;
     const path = join(sourceDir, entry);
     if (bundledFileProblem(sourceDir, path) !== undefined) {
       skipped.push(entry);
@@ -129,7 +129,9 @@ const mirrorSiblings = (
   buildSkillDir: string,
   dryRun: boolean,
 ): Action[] => {
-  const siblings = readdirSync(sourceDir).filter((entry) => entry !== skillFile);
+  const siblings = readdirSync(sourceDir).filter(
+    (entry) => entry !== skillFile && !isOsMetadata(entry),
+  );
   const actions: Action[] = [];
   const mirrored: string[] = [];
   for (const entry of siblings) {
@@ -151,6 +153,7 @@ const mirrorSiblings = (
   for (const entry of readdirSync(buildSkillDir)) {
     if (keep.has(entry)) continue;
     if (!dryRun) rmSync(join(buildSkillDir, entry), { recursive: true, force: true });
+    if (isOsMetadata(entry)) continue;
     actions.push({ kind: "removed", detail: join(buildSkillDir, entry), note: "stale" });
   }
   return actions;
@@ -186,6 +189,7 @@ export const pruneBuild = (
     for (const entry of readdirSync(dir)) {
       if (keep.has(entry)) continue;
       if (!dryRun) rmSync(join(dir, entry), { recursive: true, force: true });
+      if (isOsMetadata(entry)) continue;
       actions.push({
         kind: "removed",
         detail: join(dir, entry),
