@@ -1,6 +1,6 @@
 {
   "name": "@trevorrecker/skctl",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "type": "module",
   "description": "Manage portable agent skills, commands, and instructions across Claude Code, Codex, OpenCode, Cursor, and Antigravity",
   "keywords": [

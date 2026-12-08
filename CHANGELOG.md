@@ -1,5 +1,28 @@
 # @trevorrecker/skctl
 
+## 0.7.0
+
+### Minor Changes
+
+- 0524b8a: feat(skills): support antigravity as a host
+  
+  - install user-level skills to `~/.gemini/config/skills`, and rely on the shared `.agents/skills` in projects, where Antigravity already reads them
+  - carry only `name`, `description`, and `metadata`; `disable-model-invocation` and `disable-slash-command` pass through only from an `antigravity` overlay
+  - skip Antigravity's built-in skills on import
+  - `skctl dest add ~/.gemini` detects Antigravity and manages `~/.gemini/AGENTS.md`; with no tracked source yet, a destination's existing instruction file becomes the source
+  - `skctl status` suggests the destination once Antigravity is installed and reports a `GEMINI.md` that would load beside the managed `AGENTS.md`
+
+### Patch Changes
+
+- c5d3dd5: fix(skills): ignore finder .DS_Store files in skill sources and builds
+  
+  `sync` no longer mirrors or copies `.DS_Store` into builds or client installs, removes stray
+  copies from the build without reporting them as stale, and adds `.DS_Store` to the generated
+  `.gitignore` entries.
+- 9f64842: fix(status): stop reporting skills installer mirror links as drift
+  
+  A link in a client directory that points at a skill-lock-managed copy in `~/.agents/skills` is the installer's own mirror, already reported once as externally managed.
+
 ## 0.6.1
 
 ### Patch Changes
