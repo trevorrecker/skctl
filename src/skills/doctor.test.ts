@@ -32,6 +32,25 @@ test("doctor reports managed links that point at the wrong skill build", () => {
   assert.ok(report.issues.some((issue) => issue.label === "drift" && issue.detail === link));
 });
 
+test("doctor leaves the skills installer's own mirror links alone", () => {
+  const home = mkdtempSync(join(tmpdir(), "skctl-doctor-"));
+  const paths = resolveSkillPaths(home);
+  mkdirSync(paths.sourceRepo, { recursive: true });
+  saveManifest(paths.manifestPath, defaultManifest());
+  sync(paths, defaultManifest(), false);
+
+  const vendored = join(paths.surfaceDirs.agents, "vendor");
+  mkdirSync(vendored, { recursive: true });
+  writeFileSync(join(vendored, "SKILL.md"), "---\nname: vendor\ndescription: v\n---\n");
+  writeFileSync(paths.skillLockPath, JSON.stringify({ skills: { vendor: {} } }));
+  mkdirSync(paths.surfaceDirs.claude, { recursive: true });
+  symlinkSync(vendored, join(paths.surfaceDirs.claude, "vendor"), directoryLinkType);
+
+  const report = doctor(paths);
+  assert.deepEqual(report.issues, []);
+  assert.ok(report.notes.some((note) => note.label === "externally managed"));
+});
+
 test("doctor reports generated state missing from the root ignore file", () => {
   const home = mkdtempSync(join(tmpdir(), "skctl-doctor-"));
   const paths = resolveSkillPaths(home);

@@ -42,6 +42,7 @@ const scanSurfaceLinks = (
 ): void => {
   const dir = paths.surfaceDirs[surface];
   if (dir === paths.sourceSkills || !existsSync(dir)) return;
+  const vendored = lockedSkillNames(paths.skillLockPath);
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isSymbolicLink()) {
@@ -51,6 +52,11 @@ const scanSurfaceLinks = (
       }
       const target = symlinkTarget(path) ?? "";
       const resolved = resolve(dirname(path), target);
+      // The skills installer that writes the lock mirrors each skill into other clients with a
+      // link to its own copy. That skill is reported once, as externally managed.
+      if (vendored.has(entry.name) && resolved === join(paths.surfaceDirs.agents, entry.name)) {
+        continue;
+      }
       const expected = join(paths.buildDir, surface, entry.name);
       const managed = resolved === paths.buildDir || resolved.startsWith(paths.buildDir + sep);
       if (resolved !== expected && (managed || surface === "claude")) {
