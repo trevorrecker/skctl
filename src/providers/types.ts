@@ -6,6 +6,7 @@ export interface ProviderHome {
   codexHome: string;
   opencodeConfigDir: string;
   cursorConfigDir: string;
+  geminiDir: string;
 }
 
 export interface Provider {
@@ -18,8 +19,13 @@ export interface Provider {
   // Every host that reads this directory, including the ones that only read it for
   // cross-tool compatibility. `readers` minus `serves` is the spill apply reports.
   readers: readonly Host[];
+  // Readers of the project directory, when they differ from the user directory's.
+  projectReaders?: readonly Host[];
   // Frontmatter this provider accepts. Anything else is dropped during compilation.
   frontmatterKeys: readonly string[];
+  // Keys the provider honors but skctl will not carry over from a source written for other
+  // clients. Only an overlay that sets one for this surface by name gets it through.
+  overlayKeys?: readonly string[];
   userSkillsDir: (home: ProviderHome) => string;
   projectSkillsDir: (root: string) => string;
   // Skills the host ships itself. skctl never imports or serves a copy of one of these.

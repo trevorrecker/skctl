@@ -4,6 +4,7 @@ import { applyGuards, guardTokens } from "./guards.js";
 import { AllSurfaces } from "./types.js";
 import type { Host, Surface } from "./types.js";
 import type { Overlay, OverlayRules } from "./overlays.js";
+import type { Scope } from "./paths.js";
 
 export interface SkillDoc {
   name: string;
@@ -16,6 +17,7 @@ export interface CompileTarget {
   label: string;
   guardTokens: readonly string[];
   frontmatterKeys: readonly string[];
+  overlayKeys?: readonly string[];
 }
 
 interface CompileContext {
@@ -39,6 +41,7 @@ export const surfaceTarget = (surface: Surface): CompileTarget => ({
   label: surface,
   guardTokens: guardTokensFor(surface),
   frontmatterKeys: providerFor(surface).frontmatterKeys,
+  overlayKeys: providerFor(surface).overlayKeys,
 });
 
 const camelToKebab = new Map([
@@ -107,11 +110,14 @@ const pinName: Step = (doc) => ({
   frontmatter: { ...doc.frontmatter, name: doc.name },
 });
 
-const keepTargetKeys: Step = (doc, { target }) => {
+const keepTargetKeys: Step = (doc, { target, scoped }) => {
   const frontmatter: Record<string, unknown> = {};
   const dropped: string[] = [];
+  const optedIn = Object.keys(rekey(scoped?.set ?? {})).filter((key) =>
+    target.overlayKeys?.includes(key),
+  );
   for (const [key, value] of Object.entries(doc.frontmatter)) {
-    if (target.frontmatterKeys.includes(key)) frontmatter[key] = value;
+    if (target.frontmatterKeys.includes(key) || optedIn.includes(key)) frontmatter[key] = value;
     else if (!internalKeys.has(key)) dropped.push(key);
   }
   return { ...doc, frontmatter, dropped: dropped.sort() };
@@ -191,6 +197,7 @@ const subsets = <T>(items: readonly T[]): T[][] =>
 export const planSurfaces = (
   hosts: readonly Host[],
   required: readonly Surface[] = [],
+  scope: Scope = "global",
 ): SurfacePlan => {
   const wanted = new Set(hosts);
   const applicableRequired = required.filter((surface) =>
@@ -201,7 +208,7 @@ export const planSurfaces = (
       (set) => set.length > 0 && applicableRequired.every((surface) => set.includes(surface)),
     )
     .map((set) => {
-      const readers = new Set(set.flatMap((surface) => [...readersOf(surface)]));
+      const readers = new Set(set.flatMap((surface) => [...readersOf(surface, scope)]));
       return {
         set,
         missing: [...wanted].filter((host) => !readers.has(host)).length,

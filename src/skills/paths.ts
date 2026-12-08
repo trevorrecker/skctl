@@ -47,6 +47,8 @@ export interface SkillPaths {
   skillLockPath: string;
   commandDirs: Record<CommandHost, string>;
   commandHosts: CommandHost[];
+  // Global scope only: Antigravity's home, for the onboarding checks in `skctl status`.
+  geminiDir?: string;
 }
 
 export const surfaceBuildDir = (paths: SkillPaths, surface: Surface): string =>
@@ -82,7 +84,7 @@ export const resolveSkillPaths = (
   claudeConfigDir?: string,
   codexHome?: string,
   opencodeConfigDir?: string,
-  additionalInstructionLinks: readonly string[] = [],
+  additionalInstructionLinks: readonly InstructionTarget[] = [],
   cursorConfigDir?: string,
 ): SkillPaths => {
   const useEnvironment = home === homedir();
@@ -102,12 +104,14 @@ export const resolveSkillPaths = (
     cursorConfigDir ??
     (useEnvironment ? process.env.CURSOR_CONFIG_DIR : undefined) ??
     join(home, ".cursor");
+  const geminiDir = join(home, ".gemini");
   const providerHome = {
     home,
     claudeConfigDir: resolvedClaudeConfigDir,
     codexHome: resolvedCodexHome,
     opencodeConfigDir: resolvedOpencodeConfigDir,
     cursorConfigDir: resolvedCursorConfigDir,
+    geminiDir,
   };
   return {
     scope: "global",
@@ -125,10 +129,7 @@ export const resolveSkillPaths = (
       { path: join(resolvedClaudeConfigDir, "CLAUDE.md"), surface: "claude" },
       { path: join(resolvedCodexHome, "AGENTS.md"), surface: "agents" },
       { path: join(resolvedOpencodeConfigDir, "AGENTS.md"), surface: "opencode" },
-      ...additionalInstructionLinks.map((path) => ({
-        path,
-        surface: surfaceForInstructionFile(path),
-      })),
+      ...additionalInstructionLinks,
     ]),
     surfaceDirs: userSkillsDirs(providerHome),
     builtins: builtinSources(providerHome),
@@ -139,6 +140,7 @@ export const resolveSkillPaths = (
       opencode: join(resolvedOpencodeConfigDir, "commands"),
     },
     commandHosts: [...CommandHosts],
+    geminiDir,
   };
 };
 

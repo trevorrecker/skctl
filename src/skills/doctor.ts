@@ -9,6 +9,7 @@ import { resolveRemoteSkills, selectorName } from "./remotes.js";
 import { lockedSkillNames } from "./skill-lock.js";
 import { GeneratedIgnoreEntries, listCommandNames, listSkillNames } from "./sync.js";
 import { surfaceForInstructionFile } from "./paths.js";
+import { antigravityInstalled } from "../providers/antigravity.js";
 import { AllSurfaces } from "./types.js";
 import type { Surface } from "./types.js";
 import type { SkillPaths } from "./paths.js";
@@ -272,6 +273,40 @@ const scanInstructions = (
   }
 };
 
+// Antigravity loads every global instruction file it finds rather than picking one, so a
+// GEMINI.md beside the managed AGENTS.md puts both in front of the model.
+const scanAntigravity = (paths: SkillPaths, report: DoctorReport): void => {
+  const { geminiDir } = paths;
+  if (geminiDir === undefined || !antigravityInstalled(geminiDir)) return;
+  const managed = paths.instructionLinks.some((target) => target.surface === "antigravity");
+  const gemini = join(geminiDir, "GEMINI.md");
+  if (managed && pathPresent(gemini)) {
+    report.issues.push({
+      label: "duplicate antigravity instructions",
+      detail: gemini,
+      hint: "Antigravity also loads the managed AGENTS.md; fold it into the source and remove it",
+    });
+  }
+  if (!managed) {
+    report.notes.push({
+      label: "antigravity instructions unmanaged",
+      detail: geminiDir,
+      hint: `run \`skctl dest add ${geminiDir}\``,
+    });
+  }
+  const manifest = loadManifest(paths.manifestPath);
+  const served =
+    manifest.defaultHosts.includes("antigravity") ||
+    Object.values(manifest.skills).some((entry) => entry.hosts?.includes("antigravity"));
+  if (!served) {
+    report.notes.push({
+      label: "antigravity not a default host",
+      detail: paths.manifestPath,
+      hint: "add antigravity to defaultHosts to install skills for it",
+    });
+  }
+};
+
 export const doctor = (
   paths: SkillPaths,
   instructionHashes: Record<string, string> = {},
@@ -292,6 +327,7 @@ export const doctor = (
   if (paths.scope === "global") {
     scanAgentsSkills(paths, report);
     scanEjected(paths, report);
+    scanAntigravity(paths, report);
   }
   scanInstructions(paths, instructionHashes, report);
   scanOrphans(paths, report);

@@ -85,7 +85,7 @@ const syncSkill = (
     );
   }
 
-  const build = planSkillBuild(name, sourceDir, resolved.hosts, overlay);
+  const build = planSkillBuild(name, sourceDir, resolved.hosts, overlay, paths.scope);
   const targets = build.surfaces.filter(
     (surface) => !surfaceHoldsSource(paths, surface, sourceDir),
   );

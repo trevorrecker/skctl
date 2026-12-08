@@ -1,9 +1,11 @@
 import { Agents } from "./agents.js";
+import { Antigravity } from "./antigravity.js";
 import { Claude } from "./claude.js";
 import { Cursor } from "./cursor.js";
 import { OpenCode } from "./opencode.js";
 import { AllSurfaces } from "../skills/types.js";
 import type { Host, Surface } from "../skills/types.js";
+import type { Scope } from "../skills/paths.js";
 import type { Provider, ProviderHome } from "./types.js";
 
 const registry: Record<Surface, Provider> = {
@@ -11,6 +13,7 @@ const registry: Record<Surface, Provider> = {
   agents: Agents,
   opencode: OpenCode,
   cursor: Cursor,
+  antigravity: Antigravity,
 };
 
 export const Providers: readonly Provider[] = AllSurfaces.map(
@@ -30,7 +33,10 @@ export const guardTokensFor = (surface: Surface): string[] => [
 export const surfacesForToken = (token: string): Surface[] =>
   AllSurfaces.filter((surface) => guardTokensFor(surface).includes(token));
 
-export const readersOf = (surface: Surface): readonly Host[] => registry[surface].readers;
+export const readersOf = (surface: Surface, scope: Scope = "global"): readonly Host[] => {
+  const provider = registry[surface];
+  return scope === "project" ? (provider.projectReaders ?? provider.readers) : provider.readers;
+};
 
 export const userSkillsDirs = (home: ProviderHome): Record<Surface, string> =>
   ({
@@ -38,6 +44,7 @@ export const userSkillsDirs = (home: ProviderHome): Record<Surface, string> =>
     agents: Agents.userSkillsDir(home),
     opencode: OpenCode.userSkillsDir(home),
     cursor: Cursor.userSkillsDir(home),
+    antigravity: Antigravity.userSkillsDir(home),
   });
 
 export const projectSkillsDirs = (root: string): Record<Surface, string> =>
@@ -46,6 +53,7 @@ export const projectSkillsDirs = (root: string): Record<Surface, string> =>
     agents: Agents.projectSkillsDir(root),
     opencode: OpenCode.projectSkillsDir(root),
     cursor: Cursor.projectSkillsDir(root),
+    antigravity: Antigravity.projectSkillsDir(root),
   });
 
 export interface BuiltinSource {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -22,6 +22,7 @@ import {
 import { adoptInstruction } from "./skills/instructions.js";
 import {
   destinationInstructionFile,
+  destinationInstructionTarget,
   detectType,
   surfaceForClient,
 } from "./skills/destinations.js";
@@ -228,7 +229,7 @@ const resolveScope = (
   const { root } = resolveRoot({ flagRoot: args.root });
   const instructionLinks = resolveDestinations(config)
     .filter((dest) => dest.kinds.includes("instructions"))
-    .map(destinationInstructionFile);
+    .map(destinationInstructionTarget);
   return resolveSkillPaths(homedir(), root, undefined, undefined, undefined, instructionLinks);
 };
 
@@ -838,7 +839,7 @@ const destDispatch = (args: Args): CommandOutput => {
     if (type === undefined) {
       throw new Error(
         args.as === undefined
-          ? `could not detect a client at ${path}; pass --as claude|codex|opencode|cursor`
+          ? `could not detect a client at ${path}; pass --as claude|codex|opencode|cursor|antigravity`
           : `unknown client for --as: ${args.as}`,
       );
     }
@@ -855,8 +856,15 @@ const destDispatch = (args: Args): CommandOutput => {
     const next = setDestinations(config, [...destinations, destination]);
     saveConfig(next);
     const scope = resolveScope(args, next);
+    const file = destinationInstructionFile(destination);
+    // With no tracked source yet, the destination's own file becomes it, so adding a client
+    // keeps the instructions it already has and every other target follows from there.
+    const seeded = !existsSync(scope.instructionsSource) && existsSync(file);
+    if (seeded) {
+      mkdirSync(dirname(scope.instructionsSource), { recursive: true });
+      writeFileSync(scope.instructionsSource, readFileSync(file, "utf-8"), "utf-8");
+    }
     if (destination.kinds.includes("instructions") && existsSync(scope.instructionsSource)) {
-      const file = destinationInstructionFile(destination);
       const { hash } = adoptInstruction(
         file,
         readFileSync(scope.instructionsSource, "utf-8"),
@@ -868,7 +876,12 @@ const destDispatch = (args: Args): CommandOutput => {
     return applyOutput(
       applyResult(scope, args, { dryRun: false }),
       args,
-      [`added destination: ${shortPath(path)} (${type})`],
+      [
+        `added destination: ${shortPath(path)} (${type})`,
+        ...(seeded
+          ? [`tracked instructions from ${shortPath(file)} in ${shortPath(scope.instructionsSource)}`]
+          : []),
+      ],
     );
   }
   const target = destinations.find((dest) => dest.path === path);
@@ -1351,7 +1364,7 @@ const globalScope = (args: Args): SkillPaths => {
   const { root } = resolveRoot({ flagRoot: args.root });
   const instructionLinks = resolveDestinations(config)
     .filter((dest) => dest.kinds.includes("instructions"))
-    .map(destinationInstructionFile);
+    .map(destinationInstructionTarget);
   return resolveSkillPaths(homedir(), root, undefined, undefined, undefined, instructionLinks);
 };
 

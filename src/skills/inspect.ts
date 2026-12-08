@@ -90,6 +90,7 @@ export const skillInfo = (
   const { surfaces, spill } = planSurfaces(
     resolved.hosts,
     variantSurfaces(source, overlay),
+    paths.scope,
   );
   return {
     name,

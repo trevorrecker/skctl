@@ -202,6 +202,27 @@ test("planSurfaces honors a required surface from a variant", () => {
   assert.ok(plan.surfaces.includes("agents"));
 });
 
+test("Antigravity needs its own user directory but reads the shared project one", () => {
+  const hosts = ["claude", "codex", "opencode", "cursor", "antigravity"] as const;
+  assert.deepEqual(planSurfaces(hosts).surfaces, ["claude", "agents", "antigravity"]);
+  assert.deepEqual(planSurfaces(hosts, [], "project").surfaces, ["claude", "agents"]);
+  assert.deepEqual(planSurfaces(["antigravity"], [], "project").surfaces, ["antigravity"]);
+});
+
+test("Antigravity takes invocation controls only from an overlay aimed at it", () => {
+  const source =
+    "---\nname: demo\ndescription: d\ndisable-model-invocation: true\nmetadata:\n  icon: hub\n---\n\nBody\n";
+  const plain = compileSkill("demo", source, "antigravity");
+  assert.doesNotMatch(plain.content, /disable-model-invocation/);
+  assert.match(plain.content, /icon: hub/);
+  assert.deepEqual(plain.dropped, ["disable-model-invocation"]);
+
+  const overlay = overlayFrom("antigravity:\n  set:\n    disable-model-invocation: true\n");
+  const opted = compileSkill("demo", source, "antigravity", overlay);
+  assert.match(opted.content, /disable-model-invocation: true/);
+  assert.deepEqual(opted.dropped, []);
+});
+
 test("a required variant cannot broaden the declared host set", () => {
   const plan = planSurfaces(["codex"], ["claude"]);
   assert.deepEqual(plan.surfaces, ["agents"]);

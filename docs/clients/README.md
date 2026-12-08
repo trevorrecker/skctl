@@ -13,7 +13,12 @@ is reported as a conflict and left untouched.
 
 `skctl dest add <path>` adds another machine-local destination and detects the client from
 the directory. This supports separate client homes without putting machine paths in the
-skills repository.
+skills repository. When no tracked source exists yet, the destination's current instruction
+file becomes the source instead of being replaced.
+
+Antigravity's global instructions are a destination rather than a default target:
+`skctl dest add ~/.gemini` manages `~/.gemini/AGENTS.md`, and `skctl status` suggests it
+once Antigravity has run on the machine.
 
 `skctl import instructions` accepts `~/AGENTS.md` and `~/CLAUDE.md` as home input
 paths. Their content must match when both exist. The command stores the content in
@@ -47,6 +52,7 @@ duplicate instruction input without creating those hierarchy files during apply.
 - [Codex](codex.md)
 - [OpenCode](opencode.md)
 - [Cursor](cursor.md)
+- [Antigravity](antigravity.md)
 
 Each page lists the directories and frontmatter keys for one client, and mirrors the module
 that encodes them under `src/providers/`. [Surfaces and overlays](../surfaces.md) covers how a

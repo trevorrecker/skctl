@@ -626,7 +626,7 @@ export const renderUsage = (): string =>
     [
       title(
         "skctl",
-        dim("portable agent skills, commands, and instructions across Claude Code, Codex, OpenCode, and Cursor"),
+        dim("portable agent skills, commands, and instructions across Claude Code, Codex, OpenCode, Cursor, and Antigravity"),
       ),
     ],
     usageLines(),

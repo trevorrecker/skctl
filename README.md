@@ -4,7 +4,7 @@
 [![npm](https://img.shields.io/npm/v/@trevorrecker/skctl)](https://www.npmjs.com/package/@trevorrecker/skctl)
 
 `skctl` ("SKUT-ul") manages agent skills, commands, and shared instructions across Claude Code,
-Codex, OpenCode, and Cursor. It keeps one source root, compiles each skill for the
+Codex, OpenCode, Cursor, and Antigravity. It keeps one source root, compiles each skill for the
 clients that will read it, and reconciles their user or project directories.
 
 It also tracks skills from any Git repository and layers your own edits on top with
@@ -69,7 +69,8 @@ skctl import
 ```
 
 Import leaves alone any skill a host ships itself. Cursor's are listed in
-`~/.cursor/skills-cursor` and Codex's in `~/.codex/skills/.system`. Tools that migrate
+`~/.cursor/skills-cursor`, Codex's in `~/.codex/skills/.system`, and Antigravity's in
+`~/.gemini/antigravity/builtin/skills`. Tools that migrate
 skills between hosts copy these into `~/.agents/skills`, where they would otherwise look
 like your own. A copy whose name the host no longer lists is still recognized by
 frontmatter only that host uses, such as Cursor's `environments`. Pass `--adopt name` to
@@ -222,7 +223,9 @@ hand is reported as a conflict and left untouched.
 
 A destination is an additional place to materialize content beyond the primary home. `dest
 add <path>` detects the client from the directory and manages its instruction file; pass
-`--as claude|codex|opencode|cursor` only when detection cannot tell. See
+`--as claude|codex|opencode|cursor|antigravity` only when detection cannot tell. With no
+tracked source yet, the destination's existing instruction file becomes the source, so
+`skctl dest add ~/.gemini` keeps the Antigravity instructions you already have. See
 [client paths](docs/clients/README.md) for each client and
 [surfaces and overlays](docs/surfaces.md) for the guard syntax.
 

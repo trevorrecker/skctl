@@ -59,6 +59,47 @@ test("CLI help and version flags never enter command handlers", () => {
   assert.match(unknownSkill.stderr, /unknown skill: missing/);
 });
 
+test("CLI onboards Antigravity from its existing instructions", () => {
+  const scratch = mkdtempSync(join(tmpdir(), "skctl-cli-"));
+  const home = join(scratch, "home");
+  const root = join(scratch, "skills-root");
+  const gemini = join(home, ".gemini");
+  const codexHome = join(scratch, "codex-home");
+  mkdirSync(join(gemini, "antigravity"), { recursive: true });
+  const env = {
+    ...process.env,
+    HOME: home,
+    USERPROFILE: home,
+    XDG_CONFIG_HOME: join(scratch, "config"),
+    CLAUDE_CONFIG_DIR: join(scratch, "claude-config"),
+    CODEX_HOME: codexHome,
+    OPENCODE_CONFIG_DIR: join(scratch, "opencode-config"),
+    CURSOR_CONFIG_DIR: join(scratch, "cursor-config"),
+  };
+  const run = (...args: string[]): string =>
+    execFileSync(process.execPath, [cli, ...args], { encoding: "utf-8", env });
+
+  run("init", root);
+  run("create", "skill", "core", "--no-paste");
+  run("apply", "--no-raycast");
+  assert.match(run("status"), /antigravity instructions unmanaged/);
+
+  const mine = "# Mine\n<!-- host:antigravity -->\nAntigravity only.\n<!-- /host -->\n";
+  writeFileSync(join(gemini, "AGENTS.md"), mine);
+  assert.match(run("dest", "add", gemini, "--no-raycast"), /\(antigravity\)/);
+
+  assert.equal(readFileSync(join(root, "instructions", "AGENTS.md"), "utf-8"), mine);
+  assert.match(readFileSync(join(gemini, "AGENTS.md"), "utf-8"), /Antigravity only\./);
+  assert.doesNotMatch(readFileSync(join(codexHome, "AGENTS.md"), "utf-8"), /Antigravity only/);
+  assert.ok(existsSync(join(gemini, "config", "skills", "core", "SKILL.md")));
+  assert.doesNotMatch(run("status"), /antigravity/);
+
+  writeFileSync(join(gemini, "GEMINI.md"), "# Older\n");
+  const status = spawnSync(process.execPath, [cli, "status"], { encoding: "utf-8", env });
+  assert.equal(status.status, 1);
+  assert.match(status.stdout, /duplicate antigravity instructions/);
+});
+
 test("CLI manages instruction aliases and machine-local skill tags", () => {
   const scratch = mkdtempSync(join(tmpdir(), "skctl-cli-"));
   const home = join(scratch, "home");

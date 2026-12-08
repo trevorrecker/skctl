@@ -322,6 +322,7 @@ export const reconcileProject = (
       candidate.sourceDir,
       hosts,
       overlays.get(candidate.name),
+      "project",
     );
     actions.push(
       ...writeSkillBuild(target.buildDir, build, candidate.sourceDir, dryRun).map((action) => ({

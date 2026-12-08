@@ -17,9 +17,11 @@ import { AllSurfaces } from "./types.js";
 import type { Action, Host, Surface } from "./types.js";
 import type { CompiledSkill } from "./compile.js";
 import type { Overlay } from "./overlays.js";
+import type { Scope } from "./paths.js";
 
 export interface SkillBuild {
   name: string;
+  scope: Scope;
   surfaces: Surface[];
   spill: Host[];
   compiled: Map<Surface, CompiledSkill>;
@@ -66,15 +68,17 @@ export const planSkillBuild = (
   name: string,
   sourceDir: string,
   hosts: readonly Host[],
-  overlay?: Overlay,
+  overlay: Overlay | undefined,
+  scope: Scope,
 ): SkillBuild => {
   const sourcePath = join(sourceDir, skillFile);
   const problem = bundledFileProblem(sourceDir, sourcePath);
   if (problem !== undefined) throw new Error(`${sourcePath}: ${problem}`);
   const source = readFileSync(sourcePath, "utf-8");
-  const { surfaces, spill } = planSurfaces(hosts, variantSurfaces(source, overlay));
+  const { surfaces, spill } = planSurfaces(hosts, variantSurfaces(source, overlay), scope);
   return {
     name,
+    scope,
     surfaces,
     spill,
     compiled: new Map(
@@ -210,7 +214,7 @@ export const divergentBodies = (build: SkillBuild): Action[] => {
   for (const surface of build.surfaces) {
     const body = build.compiled.get(surface)?.body;
     if (body === undefined) continue;
-    for (const host of readersOf(surface)) {
+    for (const host of readersOf(surface, build.scope)) {
       byHost.set(host, (byHost.get(host) ?? new Set()).add(body));
     }
   }

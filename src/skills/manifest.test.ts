@@ -13,7 +13,7 @@ import {
 
 test("loadManifest returns defaults when the file is absent", () => {
   const manifest = loadManifest(join(tmpdir(), "does-not-exist.json"));
-  assert.deepEqual(manifest.defaultHosts, ["claude", "codex", "opencode", "cursor"]);
+  assert.deepEqual(manifest.defaultHosts, ["claude", "codex", "opencode", "cursor", "antigravity"]);
   assert.deepEqual(manifest.skills, {});
 });
 
@@ -22,7 +22,7 @@ test("resolveEntry defaults to enabled with the manifest's default hosts", () =>
   assert.deepEqual(resolveEntry("a", undefined, manifest), {
     name: "a",
     enabled: true,
-    hosts: ["claude", "codex", "opencode", "cursor"],
+    hosts: ["claude", "codex", "opencode", "cursor", "antigravity"],
     tags: [],
   });
   assert.equal(resolveEntry("b", { enabled: false }, manifest).enabled, false);
